@@ -94,7 +94,7 @@ Chrome treats a different folder as a different extension, without your saved re
 
 ## Develop
 
-Requires Node 26.12.1 and pnpm 12.15.0.
+Requires Node 26.13.1 and pnpm 12.23.0.
 
 ```bash
 pnpm install --frozen-lockfile

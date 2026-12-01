@@ -20,9 +20,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(fileURLToPath(import.meta.url), '../..');
+const root = path.resolve(import.meta.dirname, '..');
 const packagePath = path.join(root, 'package.json');
 const changelogPath = path.join(root, 'CHANGELOG.md');
 const outputDir = path.join(root, '.output');

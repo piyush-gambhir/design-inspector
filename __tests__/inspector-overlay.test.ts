@@ -1202,6 +1202,32 @@ describe('rulers and guides', () => {
     expect(top.querySelectorAll('.ruler-mark')).toHaveLength(2);
     expect(left.querySelectorAll('.ruler-mark')).toHaveLength(2);
   });
+
+  it('shows only the current element rows and keeps unchanged rows on a new hover', () => {
+    document.body.innerHTML =
+      '<div id="wide" style="display:flex;max-width:200px"></div><div id="plain"></div>';
+    const wide = document.getElementById('wide') as Element;
+    const plain = document.getElementById('plain') as Element;
+    overlay.setMode('active');
+    const card = overlay.root.getElementById('hover-card') as HTMLElement;
+    const rows = (): HTMLElement[] => Array.from(card.querySelectorAll<HTMLElement>('.hover-row'));
+    const keys = (): string[] => rows().map((row) => row.firstElementChild?.textContent ?? '');
+
+    withStubbedRects(
+      () => {
+        overlay.setHover(buildSnapshot(wide, { deep: false }), wide);
+        expect(keys()).toEqual(['Size', 'Display', 'Padding', 'Gap', 'Max width']);
+        const padding = rows()[2];
+        overlay.setHover(buildSnapshot(plain, { deep: false }), plain);
+        expect(keys()).toEqual(['Size', 'Display', 'Padding']);
+        expect(rows()[1]?.lastElementChild?.textContent).toBe('block');
+        expect(rows()[2]).toBe(padding);
+        expect(card.querySelectorAll('.stack')).toHaveLength(1);
+        expect(card.querySelector('.hover-title')?.textContent).toContain('plain');
+      },
+      () => domRect(40, 80, 120, 30),
+    );
+  });
 });
 
 describe('closest-standard Tailwind (PRD EXP-02 mode 2)', () => {

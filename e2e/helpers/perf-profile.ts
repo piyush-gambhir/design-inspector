@@ -582,7 +582,7 @@ export async function profileTarget(options: ProfileOptions): Promise<TargetProf
     log(
       `[perf] ${label} ${id} script=${sample.scriptMs.toFixed(1)}ms ` +
         `task=${sample.taskMs.toFixed(1)}ms layout=${sample.layoutMs.toFixed(1)}ms ` +
-        `style=${sample.styleMs.toFixed(1)}ms longTasks=${sample.longTasks}/` +
+        `layouts=${sample.layoutCount} style=${sample.styleMs.toFixed(1)}ms longTasks=${sample.longTasks}/` +
         `${sample.maxLongTaskMs.toFixed(0)}ms heap=${sample.heapDeltaMb.toFixed(2)}MB ` +
         `extTimers=${sample.extLiveTimeouts}/${sample.extLiveIntervals} ` +
         `extRaf=${sample.extRafCalls} shadowAdds=${sample.shadowNodesAdded} ` +

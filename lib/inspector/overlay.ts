@@ -694,7 +694,7 @@ const STYLES = `
   pointer-events: auto;
   overflow: hidden;
 }
-#hover-card { max-width: 300px; padding: 8px 10px; }
+#hover-card { max-width: min(300px, calc(100% - 16px)); padding: 8px 10px; }
 #panel { width: 340px; display: flex; flex-direction: column; max-height: 72vh; }
 #pick-card { top: 56px; right: 12px; width: 240px; padding: 8px 10px; }
 /* The edge reading needs somewhere to live when nothing is pinned, so it has
@@ -918,6 +918,16 @@ function place(node: HTMLElement, rect: Rect): void {
   node.style.top = `${rect.y}px`;
   node.style.width = `${Math.max(0, rect.width)}px`;
   node.style.height = `${Math.max(0, rect.height)}px`;
+}
+
+function patchChildren(parent: Node, next: Node[]): void {
+  const current = Array.from(parent.childNodes);
+  next.forEach((node, index) => {
+    const previous = current[index];
+    if (!previous) parent.appendChild(node);
+    else if (!previous.isEqualNode(node)) previous.replaceWith(node);
+  });
+  current.slice(next.length).forEach((node) => node.remove());
 }
 
 function clamp(value: number, low: number, high: number): number {
@@ -1152,7 +1162,7 @@ export function createOverlay(callbacks: OverlayCallbacks): Overlay {
   const host = document.createElement(HOST_TAG);
   host.setAttribute('aria-hidden', 'false');
   host.style.cssText =
-    'position:fixed;inset:0;z-index:2147483647;pointer-events:none;contain:layout style;';
+    'position:fixed;inset:0;z-index:2147483647;pointer-events:none;contain:size layout style;';
   const root = host.attachShadow({ mode: 'open' });
 
   const style = document.createElement('style');
@@ -1490,7 +1500,7 @@ export function createOverlay(callbacks: OverlayCallbacks): Overlay {
   }
 
   function drawLabels(geometry: BoxGeometry): void {
-    labelLayer.textContent = '';
+    const labels: HTMLElement[] = [];
     const placed: Rect[] = [];
     const viewport = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
 
@@ -1505,7 +1515,7 @@ export function createOverlay(callbacks: OverlayCallbacks): Overlay {
       const label = h('div', value < 0 ? 'edge-label negative' : 'edge-label', text);
       label.style.left = `${x}px`;
       label.style.top = `${y}px`;
-      labelLayer.appendChild(label);
+      labels.push(label);
     };
 
     const marginBand = (side: 'top' | 'right' | 'bottom' | 'left'): void => {
@@ -1549,6 +1559,7 @@ export function createOverlay(callbacks: OverlayCallbacks): Overlay {
 
     (['top', 'bottom', 'left', 'right'] as const).forEach(paddingBand);
     (['top', 'bottom', 'left', 'right'] as const).forEach(marginBand);
+    patchChildren(labelLayer, labels);
   }
 
 
@@ -1708,6 +1719,10 @@ export function createOverlay(callbacks: OverlayCallbacks): Overlay {
 
     left = Math.min(Math.max(EDGE, left), Math.max(EDGE, viewWidth - width - EDGE));
     top = Math.min(Math.max(EDGE, top), Math.max(EDGE, viewHeight - height - EDGE));
+    if (card === hoverCard) {
+      card.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+      return;
+    }
     card.style.left = `${left}px`;
     card.style.top = `${card === panel ? clearBadge(left, top, width, height, viewWidth, viewHeight) : top}px`;
   }
@@ -2913,9 +2928,7 @@ export function createOverlay(callbacks: OverlayCallbacks): Overlay {
   }
 
   function renderHoverCard(snapshot: ElementSnapshot): void {
-    hoverCard.textContent = '';
     const stack = h('div', 'stack');
-    hoverCard.appendChild(stack);
 
     const title = h('div', 'hover-title');
     title.textContent = snapshot.element.label;
@@ -2962,6 +2975,9 @@ export function createOverlay(callbacks: OverlayCallbacks): Overlay {
     if (snapshot.layout.transformed) {
       stack.appendChild(h('div', 'note', 'Transformed: bounds are visual, not layout.'));
     }
+    const current = hoverCard.firstElementChild;
+    if (current) patchChildren(current, Array.from(stack.childNodes));
+    else hoverCard.appendChild(stack);
   }
 
 

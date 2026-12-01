@@ -10,9 +10,9 @@
     "type": "git",
     "url": "https://github.com/piyush-gambhir/design-inspector"
   },
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.25.1",
   "engines": {
-    "node": ">=26.13.1 <27"
+    "node": ">=26.14.0 <27"
   },
   "scripts": {
     "dev": "wxt",

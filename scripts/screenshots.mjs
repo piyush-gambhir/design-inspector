@@ -19,9 +19,8 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { readFile as read } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(fileURLToPath(import.meta.url), '../..');
+const root = path.resolve(import.meta.dirname, '..');
 const fixtures = path.join(root, 'e2e', 'fixtures');
 const extensionDir = path.join(root, '.output-e2e', 'chrome-mv3');
 const outDir = path.join(root, 'store', 'screenshots');

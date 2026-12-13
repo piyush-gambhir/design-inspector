@@ -1,6 +1,6 @@
 # Privacy Policy: Design Inspector
 
-_Last updated: 18 September 2026. Applies to version 0.1.0._
+_Last updated: 13 December 2026. Applies to version 0.1.1._
 
 > Page analysis and saved references stay on your device. The extension has no analysis
 > server and sends no inspected content or telemetry to us. Asset downloads may contact the
@@ -11,17 +11,16 @@ uploaded anywhere.
 
 ## What leaves your device, and when
 
-Three things reach the network, and only because you asked for them:
+Four things reach the network, and only when you open the view or press the action:
 
 | Action | What happens | Who receives it |
 | --- | --- | --- |
-| **Fetch file details** on the Assets tab | One request per listed asset, to read its size and MIME type. File size and content type are only knowable from a request, so they are blank until you press the button. | The host that already serves that asset to the page you are on. |
-| **Identify font file** on a pinned element, or **Identify** on the Fonts section | One request for that one font file, so its own name table can be read. That is where the typeface's real name, designer, foundry, version and licence live; a site's CSS alias for a font is only a nickname. The file is read and discarded, and the result is remembered for the browsing session so a second press costs no request. | The host that already serves that font file to the page you are on. |
-| **Download** an asset, a font file, or an asset ZIP | The asset is requested so it can be saved. | The same host. |
+| **Open the Assets tab** in the side panel | The browser renders lazy thumbnails for discovered image assets using the URLs already referenced by the page (from cache when available). | The host that already serves that image to the page you are on. |
+| **Fetch file details** on the Assets tab | One credential-less `HEAD` request per listed asset, to read its size and MIME type. File size and content type are only knowable from a request, so they are blank until you press the button. | The host that already serves that asset to the page you are on. |
+| **Identify font file** on a pinned element, or **Identify** on the Fonts section | Requests that font file (and additional weight files for the specimen preview in the side panel) without credentials so its name table and specimens can be read. The file is read and discarded, and the result is remembered for the browsing session so a second press costs no request. | The host that already serves those font files to the page you are on. |
+| **Download** an asset, a font file, or an asset ZIP | The asset is requested without credentials so it can be saved. | The same host. |
 
-All three go to hosts the page you are inspecting already uses. Requests are sent without
-credentials. Nothing is prefetched, nothing is sent on hover, and nothing is sent in the
-background.
+All requests go to hosts the page you are inspecting already uses. Extension `fetch` requests are sent without credentials. Nothing is sent on hover, and nothing is sent in the background.
 
 Everything else, including hovering, pinning, reading typography and colour, scanning a
 page summary, detecting the stack, and every export, is computed in your browser from the

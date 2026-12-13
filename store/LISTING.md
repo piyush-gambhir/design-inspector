@@ -7,17 +7,17 @@ page before you edit the dashboard.
 - **Name:** Design Inspector
 - **Category:** Developer Tools
 - **Language:** English (United States)
-- **Intended visibility:** Unlisted for the first release
-- **Privacy policy URL:** host [PRIVACY.md](../PRIVACY.md) and paste the link
+- **Intended visibility:** Public
+- **Privacy policy URL:** https://github.com/piyush-gambhir/design-inspector/blob/main/PRIVACY.md
 - **Package:** `.output/design-inspector-<version>-chrome.zip` from `pnpm zip`
 
 ## Summary (132 character maximum)
 
 ```text
-Hover any element to read its type, colour, spacing and assets. Page summaries, stack detection and saved references, all local.
+Hover over anything on a website and read its typography, colors, spacing, assets, and stack. Save references with context.
 ```
 
-128 characters. Recount before changing it; the dashboard truncates silently.
+123 characters (matches `wxt.config.ts`). Recount before changing it; the dashboard truncates silently.
 
 ## Single purpose
 
@@ -129,7 +129,7 @@ needs a caption to make sense, fix the UI instead.
 7. [ ] Upload the screenshots from `store/screenshots/`.
 8. [ ] Privacy tab: paste the permission justifications, tick Website content and Web history under data usage, answer "no remote code", and paste the privacy policy URL.
 9. [ ] Confirm the privacy page is deployed and its wording matches the shipped behaviour.
-10. [ ] Set visibility and submit. A submitted package is not an approved one: check the dashboard for the review result.
+10. [ ] Set visibility to **Public** and submit. A submitted package is not an approved one: check the dashboard for the review result.
 
 Later releases: after `pnpm release` and the commit, push a `v<version>` tag. The publish
 workflow (`.github/workflows/publish.yml`) reruns `pnpm check`, zips, and submits through the

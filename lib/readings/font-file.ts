@@ -384,6 +384,19 @@ function truncate(value: string | null, limit: number): string | null {
   return value.length <= limit ? value : `${value.slice(0, limit - 1).trimEnd()}…`;
 }
 
+// Reject non-http(s) schemes from untrusted OpenType name ID 14 before rendering as an anchor href.
+export function safeLicenseUrl(raw: string | null): string | null {
+  if (raw === null) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
 
 
 
@@ -455,7 +468,7 @@ export async function parseFontIdentity(bytes: ArrayBuffer, url: string): Promis
     manufacturer: pickName(entries, 8),
     version: cleanVersion(pickName(entries, 5)),
     license: truncate(pickName(entries, 13), MAX_LICENSE_CHARS),
-    licenseUrl: pickName(entries, 14),
+    licenseUrl: safeLicenseUrl(pickName(entries, 14)),
     axes: fvarTable ? parseFvar(fvarTable, entries) : [],
     container,
     fileSize: bytes.byteLength,

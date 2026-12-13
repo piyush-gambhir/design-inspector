@@ -53,10 +53,12 @@ function readOption(name) {
 const levels = ['patch', 'minor', 'major'].filter(level => argv.includes(`--${level}`));
 const dryRun = argv.includes('--dry-run');
 const skipCheck = argv.includes('--skip-check');
+const publish = argv.includes('--publish');
+const assumeYes = argv.includes('--yes');
 const notes = readOption('notes');
 
 const usage =
-  'Usage: pnpm release --patch|--minor|--major --notes "what changed" [--dry-run] [--skip-check]';
+  'Usage: pnpm release --patch|--minor|--major --notes "what changed" [--dry-run] [--skip-check] [--publish] [--yes]';
 
 if (levels.length !== 1) die(`Pick exactly one of --patch, --minor, --major.\n${usage}`);
 if (!notes || !notes.trim()) die(`--notes is required: a release with no notes is a mystery.\n${usage}`);
@@ -127,6 +129,10 @@ try {
   if (skipCheck) say('Skipping pnpm check (--skip-check). The package is still built.');
   else run('pnpm', ['check']);
   run('pnpm', ['zip']);
+  const chromeZip = readdirSync(outputDir).find(name => name.endsWith('-chrome.zip') && name.includes(next));
+  if (chromeZip) {
+    run('node', ['scripts/verify-cws-zip.mjs', path.join('.output', chromeZip), 'package.json']);
+  }
 } catch (error) {
 
   writeFileSync(packagePath, packageRaw);
@@ -152,7 +158,23 @@ console.log(`\n\x1b[32mPackaged ${next}.\x1b[0m`);
 for (const zip of zips) {
   console.log(`  .output/${zip.name}  ${(zip.size / 1024).toFixed(0)} KB`);
 }
-console.log('\nNext, by hand:');
-console.log('  1. Review the diff, then commit package.json and CHANGELOG.md.');
-console.log(`  2. Push a v${next} tag: the publish workflow submits it to the Chrome Web Store.`);
-console.log('     The first release was uploaded by hand; see store/LISTING.md.');
+if (publish) {
+  const tag = `v${next}`;
+  const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+  if (branch !== 'main') die(`--publish requires branch main (currently on ${branch}).`);
+  run('git', ['add', 'package.json', 'CHANGELOG.md']);
+  run('git', ['commit', '-m', `Release ${tag}`]);
+  run('git', ['tag', '-a', tag, '-m', `Release ${tag}`]);
+  if (assumeYes) {
+    run('git', ['push', 'origin', 'main', '--follow-tags']);
+    console.log(`\n\x1b[32mPushed ${tag}.\x1b[0m publish.yml will validate and submit to the Chrome Web Store.`);
+  } else {
+    console.log(`\nCommitted and tagged ${tag} locally. Push to submit:`);
+    console.log('  git push origin main --follow-tags');
+  }
+} else {
+  console.log('\nNext, by hand (or rerun with --publish --yes):');
+  console.log('  1. Review the diff, then commit package.json and CHANGELOG.md.');
+  console.log(`  2. Push a v${next} tag: the publish workflow submits it to the Chrome Web Store.`);
+  console.log('     The first release was uploaded by hand; see store/LISTING.md.');
+}

@@ -1,16 +1,29 @@
 name: Publish to Chrome Web Store
 
-
-
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
     inputs:
       dry-run:
-        description: Check store access without uploading or submitting
+        description: Check credentials, store status, and ZIP without uploading or submitting
         type: boolean
         default: false
+      cancel-pending:
+        description: Cancel an active pending review before submitting (CWS API v2)
+        type: boolean
+        default: false
+      publish-type:
+        description: Chrome Web Store publish type
+        type: choice
+        default: DEFAULT_PUBLISH
+        options:
+          - DEFAULT_PUBLISH
+          - STAGED_PUBLISH
+
+concurrency:
+  group: cws-publish
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -18,32 +31,72 @@ permissions:
 
 jobs:
   publish:
-    if: (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.dry-run)) && vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' && vars.GCP_SERVICE_ACCOUNT != '' && vars.CHROME_PUBLISHER_ID != '' && vars.CHROME_EXTENSION_ID != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Validate Chrome Web Store repository variables
+        env:
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          CHROME_EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in GCP_WORKLOAD_IDENTITY_PROVIDER GCP_SERVICE_ACCOUNT CHROME_PUBLISHER_ID CHROME_EXTENSION_ID; do
+            if [ -z "${!name:-}" ]; then
+              missing+=("$name")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Missing required GitHub Actions repository variables: ${missing[*]}"
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
+
+      - uses: pnpm/action-setup@v6.1.0
+
       - uses: actions/setup-node@v7
         with:
           node-version: '26.14.0'
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Verify tag matches package.json version
         if: github.ref_type == 'tag'
         run: |
           PKG_VERSION="$(node -p "require('./package.json').version")"
-          if [ "$PKG_VERSION" != "${GITHUB_REF_NAME#v}" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match package.json version $PKG_VERSION" >&2
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $PKG_VERSION"
             exit 1
           fi
 
-      - run: pnpm test:security
-      - run: pnpm check
-      - run: pnpm zip
+      - name: Security check
+        run: pnpm test:security
 
+      - name: Tests, typecheck, and build
+        run: pnpm check
 
+      - name: Build store package
+        run: pnpm zip
+
+      - name: Pre-flight CWS manifest and ZIP check
+        id: zip
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          zips=(.output/*-chrome.zip)
+          if [ "${#zips[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly 1 Chrome ZIP in .output/, found ${#zips[@]}"
+            exit 1
+          fi
+          ZIP="${zips[0]}"
+          node scripts/verify-cws-zip.mjs "$ZIP" package.json
+          echo "path=$ZIP" >> "$GITHUB_OUTPUT"
 
       - name: Authenticate to Google Cloud
         id: gcp
@@ -54,6 +107,38 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/chromewebstore
 
+      - name: Check current Chrome Web Store item status
+        env:
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          CHROME_EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
+          ACCESS_TOKEN: ${{ steps.gcp.outputs.access_token }}
+          CANCEL_PENDING: ${{ inputs.cancel-pending && 'true' || 'false' }}
+        run: |
+          set -euo pipefail
+          STATUS_JSON="$(curl -fsS -H "Authorization: Bearer $ACCESS_TOKEN" \
+            "https://chromewebstore.googleapis.com/v2/publishers/${CHROME_PUBLISHER_ID}/items/${CHROME_EXTENSION_ID}:fetchStatus")"
+          echo "$STATUS_JSON" | node -e '
+            const fs = require("node:fs");
+            const data = JSON.parse(fs.readFileSync(0, "utf8"));
+            const pub = data.publishedItemRevisionStatus;
+            const sub = data.submittedItemRevisionStatus;
+            const lines = [
+              "### Current Chrome Web Store Status",
+              `- **Published:** ${pub?.state ?? "none"} (${pub?.distributionChannels?.map((c) => `${c.crxVersion ?? "?"}@${c.deployPercentage ?? 100}%`).join(", ") || "n/a"})`,
+              `- **Submitted:** ${sub?.state ?? "none"} (${sub?.distributionChannels?.map((c) => c.crxVersion ?? "?").join(", ") || "n/a"})`,
+              `- **Last async upload:** ${data.lastAsyncUploadState ?? "none"}`,
+              `- **Warned / Taken down:** ${Boolean(data.warned)} / ${Boolean(data.takenDown)}`,
+            ];
+            console.log(lines.join("\n"));
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n\n");
+            }
+            if (data.takenDown) console.warn("::warning::Extension is currently marked takenDown in Chrome Web Store.");
+            if (data.warned) console.warn("::warning::Extension has an active policy warning in Chrome Web Store.");
+            if (sub?.state === "PENDING_REVIEW" && process.env.CANCEL_PENDING !== "true") {
+              console.warn("::warning::An earlier revision is PENDING_REVIEW. Re-run with cancel-pending=true if submission is blocked.");
+            }
+          '
 
       - name: Submit to Chrome Web Store
         env:
@@ -61,13 +146,14 @@ jobs:
           CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
           CHROME_EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
           CHROME_SERVICE_ACCOUNT_ACCESS_TOKEN: ${{ steps.gcp.outputs.access_token }}
+          CHROME_CANCEL_PENDING: ${{ inputs.cancel-pending && 'true' || 'false' }}
+          CHROME_PUBLISH_TYPE: ${{ inputs.publish-type || 'DEFAULT_PUBLISH' }}
         run: |
-          ZIP="$(ls .output/*-chrome.zip)"
-          pnpm --package=publish-browser-extension@6.2.0 dlx publish-extension ${{ inputs.dry-run && '--dry-run' || '' }} --chrome-zip "$ZIP"
+          pnpm wxt submit ${{ inputs.dry-run && '--dry-run' || '' }} --chrome-zip "${{ steps.zip.outputs.path }}"
 
       - name: Upload ZIP as workflow artifact
         uses: actions/upload-artifact@v7
         with:
           name: chrome-extension-zip
-          path: .output/*-chrome.zip
+          path: ${{ steps.zip.outputs.path }}
           retention-days: 30

@@ -18,6 +18,7 @@ import {
   parseFontIdentity,
   parseNameTable,
   pickName,
+  safeLicenseUrl,
 } from '../lib/readings/font-file';
 
 
@@ -502,5 +503,14 @@ describe('name table helpers', () => {
     expect(cleanVersion('Version 2.001')).toBe('2.001');
     expect(cleanVersion('2.001;NEUE')).toBe('2.001;NEUE');
     expect(cleanVersion(null)).toBeNull();
+  });
+
+  it('allows only http and https license URLs', () => {
+    expect(safeLicenseUrl('https://example.invalid/eula')).toBe('https://example.invalid/eula');
+    expect(safeLicenseUrl('http://example.invalid/license')).toBe('http://example.invalid/license');
+    expect(safeLicenseUrl('javascript:alert(1)')).toBeNull();
+    expect(safeLicenseUrl('data:text/html,<script>alert(1)</script>')).toBeNull();
+    expect(safeLicenseUrl('not a url')).toBeNull();
+    expect(safeLicenseUrl(null)).toBeNull();
   });
 });

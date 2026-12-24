@@ -1,6 +1,6 @@
 {
-  "version": "1.4.4",
-  "upstream_rsa_sha256": "7de298acd2ecc2124763430c9d139a2c4cdf9958b1402962f7455703e992cb63",
+  "version": "1.4.5",
+  "upstream_rsa_sha256": "8e16bfec1e90ebdf93faeb9c043fcd8667a27e97bd20c897f005f2ae0336b52b",
   "upstream_status": "Maintainer release on npm (published by davidlehn, same publisher as 1.4.0). Includes canonical DER DigestInfo verification equivalent to the former local backport.",
   "replaces_local_backport": {
     "version": "1.4.0",

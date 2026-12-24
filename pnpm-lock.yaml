@@ -3,9 +3,7 @@ lockfileVersion: '9.0'
 
 importers:
 
-  .: {}
-
-  apps/extension:
+  .:
     configDependencies: {}
     packageManagerDependencies:
       pnpm:

@@ -36,4 +36,4 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$RELEASE_TAG" .output/*.zip --title "$RELEASE_TAG" --generate-notes --verify-tag
+          gh release create "$RELEASE_TAG" apps/extension/.output/*.zip --title "$RELEASE_TAG" --generate-notes --verify-tag

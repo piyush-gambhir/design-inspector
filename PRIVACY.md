@@ -1,4 +1,4 @@
-# Privacy Policy: Design Inspector
+# Privacy Policy: Web Inspector
 
 _Last updated: 13 December 2026. Applies to version 0.1.1._
 

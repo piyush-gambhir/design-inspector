@@ -1,4 +1,4 @@
-# Design Inspector
+# Web Inspector
 
 Hover over anything on a website and read its design. A Chrome extension for studying
 how sites are built: typography, colors, spacing, layout, assets, and stack, plus a page
@@ -8,14 +8,14 @@ summary, a local reference collection, and exports for your own notes.
 
 Product requirements: [docs/PRD.md](docs/PRD.md). Competitor research and roadmap
 reasoning: [docs/COMPETITIVE_FEATURES.md](docs/COMPETITIVE_FEATURES.md). Data contracts:
-[lib/contracts.ts](lib/contracts.ts). Message protocol: [lib/messages.ts](lib/messages.ts).
+[lib/contracts.ts](apps/extension/lib/contracts.ts). Message protocol: [lib/messages.ts](apps/extension/lib/messages.ts).
 
 ## Install
 
-Every [GitHub release](https://github.com/piyush-gambhir/design-inspector/releases/latest)
+Every [GitHub release](https://github.com/piyush-gambhir/web-inspector/releases/latest)
 carries a ready-made Chrome build.
 
-1. Download `design-inspector-<version>-chrome.zip` from the latest release.
+1. Download `web-inspector-<version>-chrome.zip` from the latest release.
 2. Unzip it into a folder of its own.
 3. Open `chrome://extensions` and turn on **Developer mode**.
 4. Click **Load unpacked** and select that folder.
@@ -101,12 +101,12 @@ pnpm install --frozen-lockfile
 pnpm dev          # development build with reload
 pnpm check        # unit tests, typecheck, production build
 pnpm test:e2e     # Playwright fixture, accessibility and performance tests
-                  # (pnpm exec playwright install chromium first)
-pnpm perf         # full performance profile, writes store/PERF.md
+                  # (pnpm --filter @web-inspector/extension exec playwright install chromium first)
+pnpm perf         # full performance profile, writes apps/extension/store/PERF.md
 pnpm zip          # store-ready archive
 ```
 
-Load `.output/chrome-mv3/` through Load unpacked at `chrome://extensions`.
+Load `apps/extension/.output/chrome-mv3/` through Load unpacked at `chrome://extensions`.
 Press Alt+Shift+I or click the toolbar icon on a page to start inspecting.
 
 `.github/workflows/check.yml` runs `pnpm check` and `pnpm test:e2e` on every pull request
@@ -116,17 +116,18 @@ and on `main`.
 
 CI is Linux and has none of the fonts a Mac has, which is enough on its own to move
 text metrics, click targets and layout. To reproduce that from a Mac, run the suite
-inside the Playwright image for the version in `package.json`. One command, with the
+inside the Playwright image for the version in `apps/extension/package.json`. One command, with the
 repo mounted and a container-local `node_modules` so the host install is left alone:
 
 ```bash
 docker run --rm -it --ipc=host --shm-size=1g \
-  -v "$PWD":/repo -v di-node-modules:/repo/node_modules -v di-out-e2e:/repo/.output-e2e \
-  -w /repo "mcr.microsoft.com/playwright:v$(node -p "require('@playwright/test/package.json').version")-jammy" \
+  -v "$PWD":/repo -v di-node-modules:/repo/node_modules \
+  -v di-ext-modules:/repo/apps/extension/node_modules -v di-out-e2e:/repo/apps/extension/.output-e2e \
+  -w /repo "mcr.microsoft.com/playwright:v$(node -p "require('./apps/extension/node_modules/@playwright/test/package.json').version")-jammy" \
   bash -lc 'corepack enable && pnpm install --frozen-lockfile &&
             apt-get update -qq && apt-get install -y -qq --no-install-recommends \
               fonts-liberation fonts-dejavu-core &&
-            pnpm exec wxt build && DI_E2E=1 pnpm exec wxt build && pnpm exec playwright test'
+            cd apps/extension && pnpm exec wxt build && DI_E2E=1 pnpm exec wxt build && pnpm exec playwright test'
 ```
 
 Review screenshots go to `test-results/screens/`, or to `$CLAUDE_SCRATCH` when it is set.
@@ -136,25 +137,26 @@ fails the unit gate if one tries.
 ## Release
 
 ```bash
-pnpm screenshots                                  # regenerate store/screenshots/ at 1280x800
+pnpm screenshots                                  # regenerate the store screenshots at 1280x800
 pnpm release --patch --notes "What changed"       # bump, changelog, pnpm check, pnpm zip
 pnpm release --minor --notes "..." --dry-run      # print the plan, change nothing
 ```
 
-`scripts/release.mjs` performs no git operations: it bumps `package.json`, writes the
+`apps/extension/scripts/release.mjs` performs no git operations by default: it bumps the extension's
+`package.json`, writes the
 `CHANGELOG.md` section from `--notes`, runs the gate and builds the ZIP, and restores both
 files if the gate fails. Committing and tagging stay a deliberate act.
 
 Submission copy, permission justifications and the submit checklist live in
-[store/LISTING.md](store/LISTING.md). Release evidence for failure states, accessibility and
-performance is in [store/QA.md](store/QA.md). The Firefox position is in
-[store/FIREFOX.md](store/FIREFOX.md): the build runs, the port has not been attempted.
+[store/LISTING.md](apps/extension/store/LISTING.md). Release evidence for failure states, accessibility and
+performance is in [store/QA.md](apps/extension/store/QA.md). The Firefox position is in
+[store/FIREFOX.md](apps/extension/store/FIREFOX.md): the build runs, the port has not been attempted.
 
 ## Performance
 
 The requirement is that the extension is light and does not throttle the site it is
 pointed at. That is treated as a budget with evidence, not a claim:
-[store/PERF.md](store/PERF.md) is generated by `pnpm perf` and holds the current numbers.
+[store/PERF.md](apps/extension/store/PERF.md) is generated by `pnpm perf` and holds the current numbers.
 
 ### What runs when
 
@@ -184,7 +186,7 @@ pointed at. That is treated as a budget with evidence, not a claim:
 ### Re-measuring
 
 ```bash
-pnpm perf                          # builds both outputs, profiles three targets, writes store/PERF.md
+pnpm perf                          # builds both outputs, profiles three targets, writes apps/extension/store/PERF.md
 pnpm perf --fixture-only           # local fixture only, no network
 pnpm perf --skip-build --window 4000
 ```
@@ -198,6 +200,16 @@ under `pnpm test:e2e` against the local fixture, where the budgets are assertion
 regression fails the build.
 
 ## Layout
+
+A pnpm workspace run by Turborepo. The extension is the first app; anything that joins it,
+such as the planned MCP server, gets its own folder under `apps/`, with shared code in `packages/`.
+
+| Location | What it is |
+| --- | --- |
+| `apps/extension/` | The Chrome extension: source, tests, release scripts and store files |
+| `docs/` | Product requirements, research and README images |
+
+Inside `apps/extension/`:
 
 | Location | Responsibility |
 | --- | --- |

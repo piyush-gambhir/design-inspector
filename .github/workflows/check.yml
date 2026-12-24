@@ -52,6 +52,7 @@ jobs:
       - name: Resolve the Playwright version for the browser cache key
         id: pw
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+        working-directory: apps/extension
       - uses: actions/cache@v6
         id: browsers
         with:
@@ -59,10 +60,10 @@ jobs:
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.pw.outputs.version }}
       - name: Install Chromium
         if: steps.browsers.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm --filter @web-inspector/extension exec playwright install --with-deps chromium
       - name: Install Chromium system dependencies only
         if: steps.browsers.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
+        run: pnpm --filter @web-inspector/extension exec playwright install-deps chromium
 
 
 
@@ -78,10 +79,13 @@ jobs:
 
 
       - name: Build the shipped extension
+        working-directory: apps/extension
         run: pnpm exec wxt build
       - name: Build the test extension
+        working-directory: apps/extension
         run: DI_E2E=1 pnpm exec wxt build
       - name: Fixture browser tests, accessibility, and performance
+        working-directory: apps/extension
         run: pnpm exec playwright test --shard=${{ matrix.shard }}/2
 
       - uses: actions/upload-artifact@v7
@@ -89,6 +93,6 @@ jobs:
         with:
           name: browser-failure-artifacts-${{ matrix.shard }}
           path: |
-            test-results/
-            playwright-report/
+            apps/extension/test-results/
+            apps/extension/playwright-report/
           retention-days: 7

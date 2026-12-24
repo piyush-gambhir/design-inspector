@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" q:container="paused">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content="Hugo 0.128.0" />
+    <title>Web Inspector fixture: stack markers</title>
+
+
+
+
+
+
+
+
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: 'Liberation Sans', Arial, Helvetica, sans-serif;
+      }
+
+      .swiper,
+      .splide {
+        height: 40px;
+        background: #eef1f6;
+      }
+
+      iframe {
+        width: 320px;
+        height: 180px;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Stack markers</h1>
+
+
+    <div id="___gatsby">
+      <div x-data="{ open: false }">Alpine island</div>
+      <button hx-get="/fragment" hx-target="#slot">htmx trigger</button>
+      <div id="slot"></div>
+    </div>
+
+
+    <div data-controller="reveal" data-action="click->reveal#toggle">Stimulus island</div>
+
+
+    <div class="swiper">Swiper track</div>
+    <div class="splide">Splide track</div>
+    <div data-barba="container">Barba container</div>
+
+
+    <iframe
+      title="YouTube embed"
+      loading="lazy"
+      src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+    ></iframe>
+    <iframe
+      title="Vimeo embed"
+      loading="lazy"
+      src="https://player.vimeo.com/video/76979871"
+    ></iframe>
+  </body>
+</html>

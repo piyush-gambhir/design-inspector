@@ -1,6 +1,6 @@
-# Design Inspector: Product Requirements
+# Web Inspector: Product Requirements
 
-**Working name:** Design Inspector
+**Working name:** Web Inspector
 **Owner:** Piyush
 **Date:** 18 September 2026
 **Version:** 1.0
@@ -11,7 +11,7 @@
 
 ## 1. Product definition
 
-Design Inspector is a browser extension for studying how websites are designed. Activate it on a page, hover over an element, and read its typography, colors, spacing, dimensions, layout, and assets. Pin the element to explore its details, copy useful styles, download an available asset, or save a reference.
+Web Inspector is a browser extension for studying how websites are designed. Activate it on a page, hover over an element, and read its typography, colors, spacing, dimensions, layout, and assets. Pin the element to explore its details, copy useful styles, download an available asset, or save a reference.
 
 A side panel reveals the page's recurring design patterns: typography combinations, palette, spacing, radii, shadows, assets, and evidence of the technology used. A research collection preserves deliberately saved discoveries, and structured exports make them useful in the taste ledger and future design work.
 
@@ -20,7 +20,7 @@ The product should make a typical reference-mining session possible in under two
 ### 1.1 Relationship to Recast and Perch
 
 - **Recast:** captures a website for reconstruction.
-- **Design Inspector:** provides a live lens for understanding individual elements and recurring design choices while browsing.
+- **Web Inspector:** provides a live lens for understanding individual elements and recurring design choices while browsing.
 - **Perch:** supplies a related visual language and established settings patterns where suitable.
 
 Reuse existing code where verified compatible. The availability and suitability of the proposed Recast and Perch modules must be checked during implementation; this document does not assume those repositories have already been audited.
@@ -700,7 +700,7 @@ From Perch, evaluate theme controls, settings organization, and visual component
 
 Keep raw observed values separate from display formatting and inferred groups. Version persisted records and exports so later changes can be migrated safely.
 
-Implemented in [lib/contracts.ts](../lib/contracts.ts).
+Implemented in [apps/extension/lib/contracts.ts](../apps/extension/lib/contracts.ts).
 
 ## 19. Performance, accessibility, and reliability
 

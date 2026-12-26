@@ -1,0 +1,59 @@
+{
+  "name": "@web-inspector/extension",
+  "description": "Hover over anything on a website and read its typography, colors, spacing, assets, and stack. Save references with context.",
+  "private": true,
+  "version": "0.1.1",
+  "type": "module",
+  "author": "Piyush Gambhir",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/piyush-gambhir/web-inspector",
+    "directory": "apps/extension"
+  },
+  "engines": {
+    "node": ">=26.15.1 <27"
+  },
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "check": "vitest run && node node_modules/typescript/bin/tsc --noEmit && wxt build",
+    "test:e2e": "DI_E2E=1 wxt build && playwright test",
+    "build:firefox": "wxt build -b firefox",
+    "perf": "node scripts/perf-profile.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "release": "node scripts/release.mjs",
+    "postinstall": "wxt prepare",
+    "test:security": "node --test scripts/security/verify-node-forge-security.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@wxt-dev/module-react": "^1.2.2",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "web-ext": "^10.10.0",
+    "wxt": "^0.21.5"
+  },
+  "dependencies": {
+    "brotli": "^2.2.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "idb": "^8.0.4",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
+  }
+}

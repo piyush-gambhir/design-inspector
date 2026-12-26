@@ -1,7 +1,7 @@
 # Competitive feature research: frontend and designer browser extensions
 
 **Date:** 18 September 2026
-**Scope:** Chrome extensions (and a few non-extension tools) that overlap with Design Inspector.
+**Scope:** Chrome extensions (and a few non-extension tools) that overlap with Web Inspector.
 **Method:** Store metadata, permissions, ratings and review summaries were read from Chrome-Stats
 detail pages, which mirror the Chrome Web Store listing and record the ingest date. Prices came
 from each product's own site. Mechanism details came from the project's GitHub repository where one
@@ -118,13 +118,13 @@ withdrawn listings are labelled.
 
 ## 2. Feature matrix
 
-Columns are the twelve most relevant incumbents plus Design Inspector as the PRD defines it.
+Columns are the twelve most relevant incumbents plus Web Inspector as the PRD defines it.
 For the last column: **Y** = Phase 1 required, **P2** = Phase 2, **P3** = Phase 3, **n** = not planned,
 with a note where the PRD scopes it narrowly.
 
 Legend for the incumbent columns: **Y** = yes, **p** = partial or paywalled, **n** = no.
 
-| Feature | VisBug | CSS Peeper | Hoverify | CSS Scan | Pesticide | Dimensions | Designer Tools | PerfectPixel | WhatFont | Fonts Ninja | ColorZilla | Wappalyzer | Design Inspector today |
+| Feature | VisBug | CSS Peeper | Hoverify | CSS Scan | Pesticide | Dimensions | Designer Tools | PerfectPixel | WhatFont | Fonts Ninja | ColorZilla | Wappalyzer | Web Inspector today |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Hover inspect | Y | Y | Y | Y | p (hover bar, broken in 2.0.0) | n | n | n | Y | Y | n | n | **Y** |
 | Box model outlines | Y | n | Y | n | n | n | n | n | n | n | n | n | **Y** |
@@ -264,7 +264,7 @@ model turned into adware, users forked it, and the fork then broke the one thing
 for. This is the most-installed layout-debugging primitive in the survey and it is currently
 unowned.
 
-### 3.6 Three lessons for Design Inspector
+### 3.6 Three lessons for Web Inspector
 
 1. **Non-reflowing overlays only.** `outline` over `border` is the reason Pesticide is trusted at
    all. Our highlight layer must never change the inspected page's layout. PRD 19.1's
@@ -420,7 +420,7 @@ users. The work moved to IDE agents. Our faithful Tailwind output is the honest 
 
 **6. Inspiration feed or new-tab takeover.**
 Muzli does this well at 400,000 installs with only `storage` and `alarms`. It is a content product,
-not an inspection tool, and it would put us in the business of curating a feed. Design Inspector
+not an inspection tool, and it would put us in the business of curating a feed. Web Inspector
 should read the site the user already chose to visit.
 
 **7. Framework devtools panels.**
@@ -523,7 +523,7 @@ Vendor pages for pricing and features:
 
 Reference documents in this repository:
 
-- [PRD.md](PRD.md) sections 1 to 4 and 6 to 22, for the "Design Inspector today" column and the
+- [PRD.md](PRD.md) sections 1 to 4 and 6 to 22, for the "Web Inspector today" column and the
   scope boundaries cited in the recommendations.
 
 Facts that could not be verified from a page opened during this research:

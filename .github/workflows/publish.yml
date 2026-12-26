@@ -68,10 +68,10 @@ jobs:
       - name: Verify tag matches package.json version
         if: github.ref_type == 'tag'
         run: |
-          PKG_VERSION="$(node -p "require('./package.json').version")"
+          PKG_VERSION="$(node -p "require('./apps/extension/package.json').version")"
           TAG_VERSION="${GITHUB_REF_NAME#v}"
           if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $PKG_VERSION"
+            echo "::error::Tag $GITHUB_REF_NAME does not match apps/extension/package.json version $PKG_VERSION"
             exit 1
           fi
 
@@ -89,13 +89,13 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          zips=(.output/*-chrome.zip)
+          zips=(apps/extension/.output/*-chrome.zip)
           if [ "${#zips[@]}" -ne 1 ]; then
-            echo "::error::Expected exactly 1 Chrome ZIP in .output/, found ${#zips[@]}"
+            echo "::error::Expected exactly 1 Chrome ZIP in apps/extension/.output/, found ${#zips[@]}"
             exit 1
           fi
           ZIP="${zips[0]}"
-          node scripts/verify-cws-zip.mjs "$ZIP" package.json
+          node apps/extension/scripts/verify-cws-zip.mjs "$ZIP" apps/extension/package.json
           echo "path=$ZIP" >> "$GITHUB_OUTPUT"
 
       - name: Authenticate to Google Cloud
@@ -149,7 +149,7 @@ jobs:
           CHROME_CANCEL_PENDING: ${{ inputs.cancel-pending && 'true' || 'false' }}
           CHROME_PUBLISH_TYPE: ${{ inputs.publish-type || 'DEFAULT_PUBLISH' }}
         run: |
-          pnpm wxt submit ${{ inputs.dry-run && '--dry-run' || '' }} --chrome-zip "${{ steps.zip.outputs.path }}"
+          pnpm --filter @web-inspector/extension exec wxt submit ${{ inputs.dry-run && '--dry-run' || '' }} --chrome-zip "$GITHUB_WORKSPACE/${{ steps.zip.outputs.path }}"
 
       - name: Upload ZIP as workflow artifact
         uses: actions/upload-artifact@v7

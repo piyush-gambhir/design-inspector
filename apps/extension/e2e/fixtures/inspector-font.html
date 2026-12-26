@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Web Inspector fixture: real font identity</title>
+
+
+
+
+
+
+
+
+
+
+    <style>
+      @font-face {
+        /* The alias, not the typeface. This is the whole point of the test. */
+        font-family: 'Its webfont alias';
+        src: url('./fonts/inspector-test-sans.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+      }
+
+      :root {
+        font-size: 16px;
+      }
+
+      body {
+        margin: 0;
+        padding: 48px;
+        background: #ffffff;
+        color: #101828;
+        font-family: 'Its webfont alias', 'Liberation Serif', Georgia, 'Times New Roman', serif;
+      }
+
+      #hero-heading {
+        margin: 0;
+        font-family: 'Its webfont alias', 'Liberation Serif', Georgia, 'Times New Roman', serif;
+        font-weight: 400;
+        font-size: 56px;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+
+      /* A family the machine already has, on both platforms this suite runs
+         on. Georgia is a macOS answer only: a Linux runner substitutes it, the
+         rendering check sees the substitution, and the badge correctly refuses
+         to say `verified`. Arial resolves for real on both, through
+         fontconfig's Liberation Sans alias on Linux. */
+      #system-heading {
+        margin: 32px 0 0;
+        font-family: Arial, Helvetica, sans-serif;
+        font-weight: 400;
+        font-size: 32px;
+      }
+
+      #missing-heading {
+        margin: 32px 0 0;
+        font-family: 'Nothing Serves This', 'Also Absent';
+        font-weight: 400;
+        font-size: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="hero-heading">Your health, handled</h1>
+    <h2 id="system-heading">A family the machine already has</h2>
+    <h3 id="missing-heading">A family nothing serves</h3>
+  </body>
+</html>

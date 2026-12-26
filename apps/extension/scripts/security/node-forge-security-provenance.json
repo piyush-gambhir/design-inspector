@@ -1,0 +1,18 @@
+{
+  "version": "1.4.5",
+  "upstream_rsa_sha256": "8e16bfec1e90ebdf93faeb9c043fcd8667a27e97bd20c897f005f2ae0336b52b",
+  "upstream_status": "Maintainer release on npm (published by davidlehn, same publisher as 1.4.0). Includes canonical DER DigestInfo verification equivalent to the former local backport.",
+  "replaces_local_backport": {
+    "version": "1.4.0",
+    "canonical_pr": 1160,
+    "canonical_head": "9842c3d3cf6f560270b4f42ab3c0c28c68e6f78e",
+    "upstream_url": "https://github.com/digitalbazaar/forge/pull/1160",
+    "patched_rsa_sha256": "f1c736cb0dcd2615e9e8225ab894cd4cab55a384f6f07df221da1436096f3761",
+    "patch_sha256": "bd82c2677881341a41a5011db423a5c1331f72818fd5d86bebb39f235817e577"
+  },
+  "advisory": "GHSA-86w9-cpqp-85rv",
+  "license": "BSD-3-Clause (selected from upstream BSD-3-Clause OR GPL-2.0)",
+  "audit_policy": "No audit exclusions or version spoofing.",
+  "compatibility_note": "RSA signature verification requires canonical DER DigestInfo. Legacy BER/noncanonical encodings are rejected; standard NULL/absent-NULL algorithm profiles, PSS and NONE APIs are tested.",
+  "scope": "Node lib/index.js consumer used by web-ext/adbkit. Prebuilt browser dist bundles are not used by this integration."
+}
